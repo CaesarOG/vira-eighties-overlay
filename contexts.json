@@ -1,0 +1,373 @@
+{
+  "rules": [
+    {
+      "selector": "comment.block.documentation.js punctuation",
+      "foreground": "#444444"
+    },
+    {
+      "selector": "constant punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "constant punctuation.definition.entity.html",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "constant.numeric entity.name.type",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "constant.numeric punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "constant.other.character-class.set.regexp punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "entity.name.function entity.name",
+      "foreground": "#89DDFF"
+    },
+    {
+      "selector": "entity.name.function punctuation",
+      "foreground": "#89DDFF"
+    },
+    {
+      "selector": "entity.name.section markup.inline.raw.string.markdown",
+      "foreground": "#78CCF0"
+    },
+    {
+      "selector": "entity.name.section punctuation",
+      "foreground": "#78CCF0"
+    },
+    {
+      "selector": "entity.other.attribute-name punctuation",
+      "foreground": "#FFCB6B"
+    },
+    {
+      "selector": "entity.other.attribute-name.id punctuation",
+      "foreground": "#FAD430"
+    },
+    {
+      "selector": "keyword punctuation",
+      "foreground": "#C792EA"
+    },
+    {
+      "selector": "keyword.operator punctuation",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "markup.bold markup.inline.raw.string.markdown",
+      "foreground": "#FFCB6B",
+      "fontStyle": "bold"
+    },
+    {
+      "selector": "markup.bold punctuation",
+      "foreground": "#FFCB6B",
+      "fontStyle": "bold"
+    },
+    {
+      "selector": "markup.bold.markdown meta.link.inline.markdown markup.underline",
+      "foreground": "#80CBC4",
+      "fontStyle": "bold"
+    },
+    {
+      "selector": "markup.italic markup.inline.raw.string.markdown",
+      "foreground": "#C792EA",
+      "fontStyle": "italic"
+    },
+    {
+      "selector": "markup.italic punctuation.definition.raw.markdown",
+      "foreground": "#C792EA",
+      "fontStyle": "italic"
+    },
+    {
+      "selector": "markup.list markup.fenced_code.block",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "markup.list markup.inline.raw.string.markdown",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "markup.list meta.embedded",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "markup.list punctuation",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "markup.list.unnumbered.markdown punctuation",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "markup.quote markup.inline.raw.string.markdown",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "markup.quote punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "markup.quote punctuation.definition.quote",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "meta.class entity.name",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class entity.name.type",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class meta.block",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class meta.object-literal.key",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class punctuation",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class punctuation.separator.comma.js",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class support.type",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.class support.variable",
+      "foreground": "#FFFFFF"
+    },
+    {
+      "selector": "meta.function-call punctuation",
+      "foreground": "#89DDFF"
+    },
+    {
+      "selector": "meta.function-call support.variable",
+      "foreground": "#89DDFF"
+    },
+    {
+      "selector": "meta.link punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "meta.link punctuation.definition.link.title.begin.markdown",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "meta.link punctuation.definition.link.title.end.markdown",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "meta.link.inline.markdown punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "meta.link.reference.markdown punctuation",
+      "foreground": "#F77669"
+    },
+    {
+      "selector": "meta.property-list meta.property-name support.type",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "meta.selector punctuation",
+      "foreground": "#C792EA"
+    },
+    {
+      "selector": "meta.selector support.constant",
+      "foreground": "#C792EA"
+    },
+    {
+      "selector": "meta.tag meta.embedded",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "meta.tag meta.jsx.children",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "meta.tag punctuation",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "source punctuation.separator.comma.js",
+      "foreground": "#CDD3DE"
+    },
+    {
+      "selector": "source.css.embedded.html.vue punctuation",
+      "foreground": "#CDD3DE"
+    },
+    {
+      "selector": "source.js punctuation",
+      "foreground": "#CDD3DE"
+    },
+    {
+      "selector": "source.js punctuation.separator.comma.js",
+      "foreground": "#CDD3DE"
+    },
+    {
+      "selector": "source.python meta.function-call.arguments.python meta.member.access.python",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "source.python meta.function-call.arguments.python punctuation",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "source.python meta.function-call.arguments.python support.variable",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "source.python meta.function-call.python meta.function-call.arguments.python meta.fstring.python meta.item-access.python punctuation.definition.arguments.begin.python",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "source.python meta.function-call.python meta.function-call.arguments.python meta.fstring.python meta.item-access.python punctuation.definition.arguments.end.python",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "source.python meta.function-call.python meta.function-call.arguments.python meta.function-call.python punctuation.definition.arguments.begin.python",
+      "foreground": "#89DDFF"
+    },
+    {
+      "selector": "source.python meta.function-call.python meta.function-call.arguments.python meta.function-call.python punctuation.definition.arguments.end.python",
+      "foreground": "#89DDFF"
+    },
+    {
+      "selector": "source.python meta.function-call.python meta.function-call.arguments.python meta.item-access.python punctuation.definition.arguments.begin.python",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "source.python meta.function-call.python meta.function-call.arguments.python meta.item-access.python punctuation.definition.arguments.end.python",
+      "foreground": "#7986CB"
+    },
+    {
+      "selector": "storage punctuation",
+      "foreground": "#C792EA"
+    },
+    {
+      "selector": "storage punctuation.definition.block.tag.jsdoc",
+      "foreground": "#C792EA"
+    },
+    {
+      "selector": "storage.type.class.jsdoc punctuation",
+      "foreground": "#C792EA"
+    },
+    {
+      "selector": "string punctuation.separator.comma.js",
+      "foreground": "#C3E88D"
+    },
+    {
+      "selector": "string.other.link markup.inline.raw.string.markdown",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "string.other.link punctuation",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "string.other.link.title.markdown punctuation",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "string.quoted.double.html punctuation",
+      "foreground": "#C3E88D"
+    },
+    {
+      "selector": "string.regexp punctuation",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "string.regexp punctuation.parenthesis.begin.regexp",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "string.regexp punctuation.parenthesis.end.regexp",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "string.regexp punctuation.parenthesis.named.begin.regexp",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "string.regexp punctuation.parenthesis.named.end.regexp",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "string.template.js punctuation",
+      "foreground": "#C3E88D"
+    },
+    {
+      "selector": "string.template.js punctuation.separator.comma.js",
+      "foreground": "#C3E88D"
+    },
+    {
+      "selector": "string.template.js support.variable",
+      "foreground": "#C3E88D"
+    },
+    {
+      "selector": "support.type.property-name punctuation",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "support.type.property-name punctuation.support.type.property-name.begin.json",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "support.type.property-name punctuation.support.type.property-name.end.json",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "text.html.markdown markup.list.numbered.markdown markup.fenced_code.block.markdown punctuation.definition.markdown",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "text.html.markdown markup.list.unnumbered.markdown markup.fenced_code.block.markdown punctuation.definition.markdown",
+      "foreground": "#FF5370"
+    },
+    {
+      "selector": "text.html.markdown meta.paragraph meta.link.inline punctuation",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "text.html.markdown meta.paragraph meta.link.inline punctuation.definition.link.markdown",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "text.html.markdown meta.paragraph meta.link.inline punctuation.definition.link.title.begin.markdown",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "text.html.markdown meta.paragraph meta.link.inline punctuation.definition.link.title.end.markdown",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "text.html.markdown meta.paragraph meta.link.inline punctuation.definition.metadata.markdown",
+      "foreground": "#80CBC4"
+    },
+    {
+      "selector": "text.html.markdown meta.paragraph meta.link.inline.markdown",
+      "foreground": "#80CBC4"
+    }
+  ],
+  "retired": [
+    "meta.function-call punctuation.definition.arguments.begin.python",
+    "meta.function-call punctuation.definition.arguments.end.python",
+    "meta.function-call.arguments.python punctuation.definition.arguments.begin.python",
+    "meta.function-call.arguments.python punctuation.definition.arguments.end.python",
+    "meta.function-call.python punctuation.definition.arguments.begin.python",
+    "meta.function-call.python punctuation.definition.arguments.end.python",
+    "source.python meta.function-call.arguments.python punctuation.definition.arguments.begin.python",
+    "source.python meta.function-call.arguments.python punctuation.definition.arguments.end.python",
+    "source.python meta.function-call.python meta.function-call.arguments.python punctuation.definition.arguments.begin.python",
+    "source.python meta.function-call.python meta.function-call.arguments.python punctuation.definition.arguments.end.python"
+  ]
+}

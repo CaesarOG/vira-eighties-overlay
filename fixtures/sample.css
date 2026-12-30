@@ -1,0 +1,41 @@
+@charset "utf-8";
+@import url("base.css") screen and (min-width: 40em);
+
+:root {
+  --accent: #89ddff;
+  --gap: calc(1rem + 2px);
+}
+
+/* a comment */
+html, body.page > main#content .card:not(.hidden)::before {
+  margin: 0 auto 1.5em -2px;
+  font: italic 700 14px/1.4 "Fira Code", monospace;
+  color: var(--accent, rgb(0 128 255 / 50%));
+  background: linear-gradient(to right, red 0%, #fff 100%), url(img.png) no-repeat;
+  transition: opacity 0.3s ease-in-out, transform 200ms;
+  content: "\201C";
+}
+
+a[href^="https://"]:hover,
+input[type=text]:focus-visible {
+  outline: 2px solid hsl(210deg 100% 50%);
+  -webkit-appearance: none;
+}
+
+@media screen and (max-width: 600px) {
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg) !important; }
+}
+
+@font-face {
+  font-family: "Custom";
+  src: url("custom.woff2") format("woff2");
+}
+
+@supports (display: grid) and (not (display: inline-grid)) {
+  #id.class { width: 100%; z-index: -1; }
+}

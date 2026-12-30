@@ -1,0 +1,15 @@
+{
+  "name": "sample",
+  "version": "1.2.3",
+  "private": true,
+  "count": 42,
+  "ratio": -0.5e-3,
+  "nothing": null,
+  "tags": ["a", "b", 3, false, { "nested": "value with \"escapes\" and \n newline" }],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "node --test"
+  },
+  "empty": {},
+  "list": []
+}

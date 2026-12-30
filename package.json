@@ -1,0 +1,23 @@
+{
+  "name": "vira-eighties-overlay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Generates VS Code settings that put Material Night Eighties syntax colors on top of the Vira themes, and verifies the result against VS Code's own tokenizer.",
+  "scripts": {
+    "generate": "node src/generate.mjs",
+    "verify": "node src/verify.mjs",
+    "refine": "node src/refine.mjs",
+    "apply": "node src/apply.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "fast-plist": "^0.1.3",
+    "jsonc-parser": "^3.3.1",
+    "vscode-oniguruma": "1.7.0",
+    "vscode-textmate": "^9.4.1"
+  }
+}

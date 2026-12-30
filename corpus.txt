@@ -1,0 +1,5 @@
+# Extra files and folders the verifier compares, in addition to fixtures/.
+# One path per line. ~ expands to the home directory.
+~/Documents/CodeLangs/rust-learning
+~/Documents/CodeLangs/cpp-learning
+~/Documents/CodeLangs/go-learning

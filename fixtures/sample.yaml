@@ -1,0 +1,34 @@
+# YAML sample
+%YAML 1.2
+---
+name: sample
+version: 1.2.3
+enabled: true
+count: 42
+ratio: -0.5e-3
+nothing: null
+empty: ~
+date: 2026-12-29T10:00:00Z
+quoted: "double with \"escape\" and \n newline"
+single: 'single ''quoted'' string'
+anchors:
+  base: &base
+    image: node:24-alpine
+    env: { NODE_ENV: production, DEBUG: "false" }
+  service:
+    <<: *base
+    ports: [8080, "9090:90"]
+list:
+  - plain item
+  - key: value
+    other: [1, 2.5, yes]
+  - !!str 123
+  - ? complex key
+    : complex value
+literal: |
+  line one
+  line two with # not a comment
+folded: >-
+  folded text
+  continues here
+...

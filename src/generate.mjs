@@ -5,11 +5,22 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { groupRules, pinSelectors } from './overlay.mjs';
-import { CONTEXTS_FILE, OVERLAY_FILE, ROOT, THEME_SCOPE } from './paths.mjs';
+import { COLOR_SCOPE, COLOR_SETTING, CONTEXTS_FILE, OVERLAY_FILE, ROOT, THEME_SCOPE } from './paths.mjs';
 import { SEMANTIC_SETTING, TOKEN_SETTING } from './profiles.mjs';
 import { loadEighties, loadVira } from './sources.mjs';
 
 /** What `npm run refine` has learned: context rules, and selectors it gave up on as too broad. */
+/**
+ * Editor chrome that should look like Eighties on Vira themes. Eighties defines none of these, so
+ * they are VS Code's built-in dark defaults; Vira's own are much dimmer. Edit to taste.
+ */
+export const CHROME_COLORS = {
+  'editorLineNumber.activeForeground': '#C6C6C6',
+  'editorLineNumber.foreground': '#858585',
+  'sideBar.foreground': '#CCCCCC', // file and folder names
+  'gitDecoration.ignoredResourceForeground': '#8C8C8C',
+};
+
 export function loadContexts() {
   if (!existsSync(CONTEXTS_FILE)) return { contexts: [], retired: [] };
   const { rules = [], retired = [] } = JSON.parse(readFileSync(CONTEXTS_FILE, 'utf8'));
@@ -30,6 +41,7 @@ export function generate({ contexts = loadContexts().contexts } = {}) {
       // Eighties has no semantic highlighting, so Vira's has to be off to look the same. VS Code
       // ignores "enabled": false inside a theme block, so the unscoped switch is what turns it off.
       [SEMANTIC_SETTING]: { enabled: false, [THEME_SCOPE]: { enabled: false } },
+      [COLOR_SETTING]: { [COLOR_SCOPE]: CHROME_COLORS },
     },
   };
   mkdirSync(dirname(OVERLAY_FILE), { recursive: true });

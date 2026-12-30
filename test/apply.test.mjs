@@ -241,3 +241,32 @@ test('removing keeps the user\'s own semantic rules', () => {
   const after = parse(removeOverlay(applyOverlay(mine, withSwitch(RULES))));
   assert.deepEqual(after[SEMANTIC], { rules: { variable: '#FF0000' } });
 });
+
+// Editor chrome: a few greys Eighties inherits from VS Code's defaults, set for Vira themes in a
+// block of the tool's own ("[Vira *]"), apart from the "[Vira*]" block Vira writes for its accent.
+const COLORS = 'workbench.colorCustomizations';
+const GREYS = { 'editorLineNumber.foreground': '#858585', 'sideBar.foreground': '#CCCCCC' };
+const withGreys = (rules) => ({ ...withSwitch(rules), [COLORS]: { '[Vira *]': GREYS } });
+
+test('chrome colors go into their own block and leave Vira\'s accent block and other colors alone', () => {
+  const after = parse(applyOverlay(SETTINGS, withGreys(RULES)));
+  assert.deepEqual(after[COLORS], { 'editor.foreground': '#CCCCCC', '[Vira*]': { 'button.background': '#E9A581' }, '[Vira *]': GREYS });
+});
+
+test('with chrome colors, applying twice is the same as once and removing gives back the original text', () => {
+  const once = applyOverlay(SETTINGS, withGreys(RULES));
+  assert.equal(applyOverlay(once, withGreys(RULES)), once);
+  assert.equal(removeOverlay(once), SETTINGS);
+});
+
+const handWritten = (colors) => SETTINGS.replace('"editor.foreground": "#CCCCCC",', `"editor.foreground": "#CCCCCC",\n        "[Vira *]": ${JSON.stringify(colors)},`);
+
+test('a hand-written chrome block with exactly the generated colors is taken over', () => {
+  const after = applyOverlay(handWritten(GREYS), withGreys(RULES));
+  assert.deepEqual(parse(after)[COLORS]['[Vira *]'], GREYS);
+  assert.equal(removeOverlay(after).includes('[Vira *]'), false, 'once taken over, it is removed with the rest');
+});
+
+test('a hand-written chrome block with other colors is not overwritten', () => {
+  assert.throws(() => applyOverlay(handWritten({ 'sideBar.foreground': '#123456' }), withGreys(RULES)), /not written by this tool/);
+});

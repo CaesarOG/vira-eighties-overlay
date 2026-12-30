@@ -49,7 +49,7 @@ fails, run `npm run refine`, then `npm run apply`.
 
 ## What `apply` changes
 
-Three entries in `~/Library/Application Support/Code/User/settings.json`, and nothing else:
+Four entries in `~/Library/Application Support/Code/User/settings.json`, and nothing else:
 
 - `editor.tokenColorCustomizations` > `[Vira*]`: the color rules.
 - `editor.semanticTokenColorCustomizations` > `enabled`: `false`. Eighties has no semantic
@@ -60,11 +60,24 @@ Three entries in `~/Library/Application Support/Code/User/settings.json`, and no
   add `"[That Theme]": { "enabled": true }` next to it; `true` does work per theme.
 - `editor.semanticTokenColorCustomizations` > `[Vira*]`: a marker block the tool uses to
   recognise its own work. It has no effect.
+- `workbench.colorCustomizations` > `[Vira *]`: four greys for line numbers and for file and
+  folder names in the sidebar. Eighties defines no editor chrome, so what you see there is
+  VS Code's dark defaults, and these are those values (`CHROME_COLORS` in `src/generate.mjs`;
+  edit to taste). The key has a space on purpose: `[Vira*]` under the same setting is the block
+  Vira writes for its accent color, and `apply` never touches that one.
 
 The file is edited as text, so comments and formatting elsewhere are kept. The previous version
 is saved next to it as `settings.json.bak-<date>-<time>` before every write. Your own entries
-under those two settings, for other themes, are left alone. `apply` refuses to overwrite a
-`[Vira*]` entry it did not write.
+under those settings, for other themes, are left alone. `apply` refuses to overwrite an entry
+it did not write, unless the entry already holds exactly what it would write.
+
+Vira's own options can get in the way. Turning on `viraTheme.disableItalics` makes Vira add a
+rule of its own to `editor.tokenColorCustomizations` > `[Vira*]` and rewrite that block without
+its comments. The colors still match (`npm run verify -- --installed` checks the settings as
+they are), but `apply` no longer recognises the block and refuses to change it. The overlay
+already cancels Vira's italics, so that option is not needed. To update the overlay after Vira
+has done this, delete the `[Vira*]` entry under `editor.tokenColorCustomizations` by hand, then
+run `npm run apply`.
 
 To limit the overlay to some Vira themes: run `npm run apply -- --remove`, change `THEME_SCOPE`
 in `src/paths.mjs` (for example to `[Vira Carbon][Vira Graphene][Vira Clay][Vira Sand]`), then
@@ -84,7 +97,8 @@ color. When you notice one, add the file (or its folder) to `corpus.txt` and run
 
 Other limits:
 
-- Editor chrome (background, selection, line numbers, guides) is Vira's, by design.
+- Editor chrome (background, selection, guides) is Vira's, by design, apart from the four greys
+  above.
 - Paths assume VS Code stable on macOS (`src/sources.mjs`).
 - `npm run refine -- --fresh` forgets everything learned so far. Rules learned from folders that
   are not in `corpus.txt` are then gone unless you pass those folders again.

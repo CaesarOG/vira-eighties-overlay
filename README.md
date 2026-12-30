@@ -71,13 +71,16 @@ is saved next to it as `settings.json.bak-<date>-<time>` before every write. You
 under those settings, for other themes, are left alone. `apply` refuses to overwrite an entry
 it did not write, unless the entry already holds exactly what it would write.
 
-Vira's own options can get in the way. Turning on `viraTheme.disableItalics` makes Vira add a
-rule of its own to `editor.tokenColorCustomizations` > `[Vira*]` and rewrite that block without
-its comments. The colors still match (`npm run verify -- --installed` checks the settings as
-they are), but `apply` no longer recognises the block and refuses to change it. The overlay
-already cancels Vira's italics, so that option is not needed. To update the overlay after Vira
-has done this, delete the `[Vira*]` entry under `editor.tokenColorCustomizations` by hand, then
-run `npm run apply`.
+Vira writes to the same block. Turning on `viraTheme.disableItalics` makes Vira add a rule of its
+own to `editor.tokenColorCustomizations` > `[Vira*]` and rewrite the block without its comments.
+`apply` copes with that: it keeps a record of what it last applied (`out/applied.json`),
+recognises its own rules by their content, replaces those, and keeps the other rules after them.
+`--remove` takes out only its own rules. When every value is already in place, `apply` writes
+nothing, whatever happened to the comments.
+
+If the record is missing (`out/` was deleted, or a fresh clone) and the overlay has changed since
+the block was written, `apply` cannot tell its old rules from anyone else's and refuses. Then
+delete the `[Vira*]` entry under `editor.tokenColorCustomizations` by hand and run it again.
 
 To limit the overlay to some Vira themes: run `npm run apply -- --remove`, change `THEME_SCOPE`
 in `src/paths.mjs` (for example to `[Vira Carbon][Vira Graphene][Vira Clay][Vira Sand]`), then

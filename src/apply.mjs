@@ -8,10 +8,13 @@
 // ignores "enabled": false inside a theme block (it merges only truthy values from one), so the
 // unscoped switch is the only way to turn semantic highlighting off. The file is edited as text, so comments, order and
 // formatting of everything else stay as they are, and it is backed up before it is written.
-import { existsSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
+// Vira also writes rules into the "[Vira*]" token block and drops its comments when it does, so
+// the tool's rules are recognised by content, with out/applied.json as the record of what was applied.
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { COLOR_SCOPE, COLOR_SETTING, OVERLAY_FILE, THEME_SCOPE } from './paths.mjs';
+import { APPLIED_FILE, COLOR_SCOPE, COLOR_SETTING, OVERLAY_FILE, THEME_SCOPE } from './paths.mjs';
 import { SEMANTIC_SETTING, TOKEN_SETTING } from './profiles.mjs';
 import { jsonc, USER_SETTINGS } from './sources.mjs';
 
@@ -100,13 +103,33 @@ function existingBlock(text, key) {
 }
 
 const isOurs = (blockText) => blockText.includes(SIGNATURE);
+const hasRule = (list, rule) => list.some((r) => isDeepStrictEqual(r, rule));
+
+/**
+ * The rules in an existing token block that are not this tool's and have to stay, or null when
+ * the block cannot be told to be this tool's at all. Vira adds a rule of its own to the block
+ * (viraTheme.disableItalics) and rewrites it without comments, so the signature is not enough:
+ * rules are recognised by value, against what was applied last (`previous`) and what is about
+ * to be applied (`generated`).
+ */
+function foreignRules({ existing, signed, generated, previous }) {
+  const rules = existing?.textMateRules;
+  if (!Array.isArray(rules) || Object.keys(existing).length !== 1) return signed ? [] : null;
+  if (signed && !previous) return [];
+  const kept = rules.filter((rule) => !hasRule([...(previous ?? []), ...generated], rule));
+  if (signed) return kept;
+  // Unsigned: ours if some rule is one we applied; with no record, only if it holds all of today's.
+  const recognised = previous ? kept.length < rules.length : generated.every((rule) => hasRule(rules, rule));
+  return recognised ? kept : null;
+}
 
 /**
  * @param {string} text the settings file
  * @param {object} overlaySettings `settings` from out/overlay.json
+ * @param {{ previous?: object }} [options] `previous`: the overlay settings applied last time, if known
  * @returns {string} the settings file with the overlay in place
  */
-export function applyOverlay(text, overlaySettings) {
+export function applyOverlay(text, overlaySettings, { previous } = {}) {
   const style = styleOf(text);
   let out = text.trim() ? text : `{}${text.includes('\n') ? style.eol : ''}`;
   const before = parseSettings(out);
@@ -114,21 +137,42 @@ export function applyOverlay(text, overlaySettings) {
   // Chrome colors are optional; the other two are what the overlay is.
   const active = KEYS.filter((key) => key !== COLOR_SETTING || overlaySettings[key]?.[scopeOf(key)]);
   const strip = stripper(active);
+  // What each entry has to hold: the overlay's value, plus rules of others in the token block.
+  const targets = {};
   for (const key of active) {
     const THEME_SCOPE = scopeOf(key);
     const value = overlaySettings[key]?.[THEME_SCOPE];
     if (!value) throw new Error(`The overlay has no ${key} entry for ${THEME_SCOPE}.`);
-    const present = existingBlock(out, key);
-    // A block without our signature is someone else's, unless it says exactly what we would write.
-    if (present !== null && !isOurs(present) && !isDeepStrictEqual(parseSettings(out)[key][THEME_SCOPE], value)) {
+    const refuse = () => {
       throw new Error(`${key} already has a ${THEME_SCOPE} entry that was not written by this tool; nothing was changed. Move or delete it first.`);
+    };
+    targets[key] = value;
+    const present = existingBlock(out, key);
+    if (present === null) continue;
+    const existing = before[key][THEME_SCOPE];
+    if (key === TOKEN_SETTING) {
+      const kept = foreignRules({ existing, signed: isOurs(present), generated: value.textMateRules, previous: previous?.[key]?.[THEME_SCOPE]?.textMateRules });
+      if (kept === null) refuse();
+      if (kept.length > 0) targets[key] = { ...value, textMateRules: [...value.textMateRules, ...kept] };
+    } else if (!isOurs(present) && !isDeepStrictEqual(existing, value)) {
+      // A block without our signature is someone else's, unless it says exactly what we would write.
+      refuse();
     }
+  }
+
+  const unscoped = overlaySettings[SEMANTIC_SETTING].enabled;
+  // Every value already in place: leave the text alone, whatever became of the comments.
+  const inPlace = active.every((key) => isDeepStrictEqual(before[key]?.[scopeOf(key)], targets[key]));
+  if (inPlace && (unscoped === undefined || before[SEMANTIC_SETTING]?.[SWITCH] === unscoped)) return text;
+
+  for (const key of active) {
+    const THEME_SCOPE = scopeOf(key);
+    const value = targets[key];
     const marker = `__${SIGNATURE}:${key}__`;
     const edits = jsonc.modify(out, [key, THEME_SCOPE], marker, { formattingOptions: style.formattingOptions });
     out = jsonc.applyEdits(out, edits).replace(JSON.stringify(marker), () => formatBlock(key, value, style));
   }
 
-  const unscoped = overlaySettings[SEMANTIC_SETTING].enabled;
   if (unscoped !== undefined && parseSettings(out)[SEMANTIC_SETTING].enabled !== unscoped) {
     out = jsonc.applyEdits(out, jsonc.modify(out, [SEMANTIC_SETTING, SWITCH], unscoped, { formattingOptions: style.formattingOptions }));
   }
@@ -142,7 +186,7 @@ export function applyOverlay(text, overlaySettings) {
     const ours = after[key][THEME_SCOPE];
     const others = mine(after[key]);
     const othersBefore = mine(before[key] ?? {});
-    if (!isDeepStrictEqual(ours, overlaySettings[key][THEME_SCOPE]) || !isDeepStrictEqual(others, othersBefore)) {
+    if (!isDeepStrictEqual(ours, targets[key]) || !isDeepStrictEqual(others, othersBefore)) {
       throw new Error(`Internal check failed for ${key}; nothing was changed.`);
     }
   }
@@ -154,9 +198,10 @@ const stripper = (keys) => (settings) => Object.fromEntries(Object.entries(setti
 
 /**
  * @param {string} text the settings file
- * @returns {string} the settings file without the overlay (blocks this tool did not write are left alone)
+ * @param {{ previous?: object }} [options] `previous`: the overlay settings applied last time, if known
+ * @returns {string} the settings file without the overlay (blocks and rules this tool did not write are left alone)
  */
-export function removeOverlay(text) {
+export function removeOverlay(text, { previous } = {}) {
   if (!text.trim()) return text;
   const style = styleOf(text);
   let out = text;
@@ -165,9 +210,23 @@ export function removeOverlay(text) {
   for (const key of [...KEYS].reverse()) {
     const THEME_SCOPE = scopeOf(key);
     const present = existingBlock(out, key);
-    if (present === null || !isOurs(present)) continue;
+    if (present === null) continue;
     const opts = { formattingOptions: style.formattingOptions };
     const current = parseSettings(out)[key];
+    const signed = isOurs(present);
+    const was = previous?.[key]?.[THEME_SCOPE];
+    const rules = current[THEME_SCOPE]?.textMateRules;
+    let others = []; // rules in the token block that someone else put there
+    if (key === TOKEN_SETTING && was && Array.isArray(rules)) {
+      others = rules.filter((rule) => !hasRule(was.textMateRules, rule));
+      if (!signed && others.length === rules.length) continue;
+    } else if (!signed && !(was && isDeepStrictEqual(current[THEME_SCOPE], was))) {
+      continue;
+    }
+    if (others.length > 0) {
+      out = jsonc.applyEdits(out, jsonc.modify(out, [key, THEME_SCOPE], { textMateRules: others }, opts));
+      continue;
+    }
     // The unscoped switch goes with our block; a "true" there is the user's own and stays.
     const dropSwitch = key === SEMANTIC_SETTING && current[SWITCH] === false;
     const rest = Object.keys(current).filter((k) => k !== THEME_SCOPE && !(dropSwitch && k === SWITCH));
@@ -191,12 +250,25 @@ const stamp = (d) => `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate(
  * and writing (VS Code and extensions save it too), the work is redone from the new contents.
  * @returns {{ changed: boolean, backup: string | null, before: string, after: string, file: string }}
  */
-export function applyToFile({ file, overlaySettings, remove = false, dryRun = false, now = new Date(), beforeWrite = () => {} }) {
+export function applyToFile({ file, overlaySettings, remove = false, dryRun = false, now = new Date(), beforeWrite = () => {}, stateFile = null }) {
   const target = realpathSync(file); // follow a symlink instead of replacing it
+  // The record of what was applied to which file. Without one, removal goes by the overlay given.
+  const state = stateFile && existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
+  const previous = state[target] ?? (remove ? overlaySettings : undefined);
+  const record = () => {
+    if (!stateFile || dryRun) return;
+    if (remove) delete state[target];
+    else state[target] = overlaySettings;
+    mkdirSync(dirname(stateFile), { recursive: true });
+    writeFileSync(stateFile, `${JSON.stringify(state)}\n`);
+  };
   for (let attempt = 0; attempt < 5; attempt++) {
     const before = readFileSync(target, 'utf8');
-    const after = remove ? removeOverlay(before) : applyOverlay(before, overlaySettings);
-    if (after === before) return { changed: false, backup: null, before, after, file: target };
+    const after = remove ? removeOverlay(before, { previous }) : applyOverlay(before, overlaySettings, { previous });
+    if (after === before) {
+      record();
+      return { changed: false, backup: null, before, after, file: target };
+    }
     if (dryRun) return { changed: true, backup: null, before, after, file: target };
     beforeWrite();
     if (readFileSync(target, 'utf8') !== before) continue;
@@ -208,6 +280,7 @@ export function applyToFile({ file, overlaySettings, remove = false, dryRun = fa
     const temp = `${target}.${SIGNATURE}-${process.pid}.tmp`;
     writeFileSync(temp, after, { mode });
     renameSync(temp, target); // all or nothing: VS Code never sees a half-written file
+    record();
     return { changed: true, backup, before, after, file: target };
   }
   throw new Error(`${file} kept changing while it was being updated; nothing was written. Try again.`);
@@ -218,12 +291,9 @@ function main(argv) {
   const file = argv.find((a) => a.startsWith('--settings='))?.slice('--settings='.length) ?? USER_SETTINGS;
   const remove = flag('--remove');
   const dryRun = flag('--dry-run');
-  let overlaySettings;
-  if (!remove) {
-    if (!existsSync(OVERLAY_FILE)) throw new Error('out/overlay.json is missing. Run `npm run generate` first.');
-    overlaySettings = JSON.parse(readFileSync(OVERLAY_FILE, 'utf8')).settings;
-  }
-  const result = applyToFile({ file, overlaySettings, remove, dryRun });
+  if (!remove && !existsSync(OVERLAY_FILE)) throw new Error('out/overlay.json is missing. Run `npm run generate` first.');
+  const overlaySettings = existsSync(OVERLAY_FILE) ? JSON.parse(readFileSync(OVERLAY_FILE, 'utf8')).settings : undefined;
+  const result = applyToFile({ file, overlaySettings, remove, dryRun, stateFile: APPLIED_FILE });
   const lines = (text) => text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
   console.log(`Settings: ${result.file}`);
   if (!result.changed) {

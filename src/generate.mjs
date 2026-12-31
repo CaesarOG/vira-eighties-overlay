@@ -25,6 +25,8 @@ export const CHROME_COLORS = {
   // Labels of tabs that are not the open one. Eighties shows VS Code's white at 50% here, a
   // little brighter; this keeps them on the same grey as the other secondary text.
   'tab.inactiveForeground': '#858585',
+  // The path row under the tabs, for the same reason.
+  'breadcrumb.foreground': '#858585',
 };
 
 export function loadContexts() {

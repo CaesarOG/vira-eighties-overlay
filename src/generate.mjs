@@ -19,6 +19,9 @@ export const CHROME_COLORS = {
   'editorLineNumber.foreground': '#858585',
   'sideBar.foreground': '#CCCCCC', // file and folder names
   'gitDecoration.ignoredResourceForeground': '#8C8C8C',
+  // Not an Eighties value (its status bar is VS Code's white on blue): the line-number grey,
+  // so status bar text is readable on Vira without competing with the file names.
+  'statusBar.foreground': '#858585',
 };
 
 export function loadContexts() {

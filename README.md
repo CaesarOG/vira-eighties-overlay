@@ -60,10 +60,11 @@ Four entries in `~/Library/Application Support/Code/User/settings.json`, and not
   add `"[That Theme]": { "enabled": true }` next to it; `true` does work per theme.
 - `editor.semanticTokenColorCustomizations` > `[Vira*]`: a marker block the tool uses to
   recognise its own work. It has no effect.
-- `workbench.colorCustomizations` > `[Vira *]`: four greys for line numbers and for file and
+- `workbench.colorCustomizations` > `[Vira *]`: five greys. Four are for line numbers and for file and
   folder names in the sidebar. Eighties defines no editor chrome, so what you see there is
   VS Code's dark defaults, and these are those values (`CHROME_COLORS` in `src/generate.mjs`;
-  edit to taste). The key has a space on purpose: `[Vira*]` under the same setting is the block
+  edit to taste). The fifth is status bar text, set to the line-number grey; that one is a
+  choice, not an Eighties value. The key has a space on purpose: `[Vira*]` under the same setting is the block
   Vira writes for its accent color, and `apply` never touches that one.
 
 The file is edited as text, so comments and formatting elsewhere are kept. The previous version
@@ -100,7 +101,7 @@ color. When you notice one, add the file (or its folder) to `corpus.txt` and run
 
 Other limits:
 
-- Editor chrome (background, selection, guides) is Vira's, by design, apart from the four greys
+- Editor chrome (background, selection, guides) is Vira's, by design, apart from the five greys
   above.
 - Paths assume VS Code stable on macOS (`src/sources.mjs`).
 - `npm run refine -- --fresh` forgets everything learned so far. Rules learned from folders that

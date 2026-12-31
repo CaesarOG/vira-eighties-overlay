@@ -22,6 +22,9 @@ export const CHROME_COLORS = {
   // Not an Eighties value (its status bar is VS Code's white on blue): the line-number grey,
   // so status bar text is readable on Vira without competing with the file names.
   'statusBar.foreground': '#858585',
+  // Labels of tabs that are not the open one. Eighties shows VS Code's white at 50% here, a
+  // little brighter; this keeps them on the same grey as the other secondary text.
+  'tab.inactiveForeground': '#858585',
 };
 
 export function loadContexts() {
